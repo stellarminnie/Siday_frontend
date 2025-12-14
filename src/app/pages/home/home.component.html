@@ -1,0 +1,378 @@
+<div class="home app-shell">
+  <header class="topbar glass">
+    <div class="brand">
+      <div class="logo-dot small"></div>
+      <div>
+        <p class="eyebrow">Siday</p>
+        <strong>Home</strong>
+      </div>
+    </div>
+
+    <div class="search-bar">
+      <input 
+        class="input" 
+        [(ngModel)]="search" 
+        placeholder="Search all stories..." 
+        (keyup.enter)="doSearch()"
+      />
+      <button class="btn primary" (click)="doSearch()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"></circle>
+          <path d="m21 21-4.35-4.35"></path>
+        </svg>
+      </button>
+    </div>
+
+    <div class="actions">
+      <a class="btn ghost icon" [routerLink]="['/dashboard']" title="Dashboard">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="3" width="7" height="7"></rect>
+          <rect x="14" y="3" width="7" height="7"></rect>
+          <rect x="14" y="14" width="7" height="7"></rect>
+          <rect x="3" y="14" width="7" height="7"></rect>
+        </svg>
+      </a>
+      <a class="btn ghost icon" [routerLink]="['/dashboard/settings']" title="Settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M12 1v6m0 6v6m9-9h-6m-6 0H3"></path>
+        </svg>
+      </a>
+    </div>
+  </header>
+
+  <!-- Featured Carousel Section -->
+  <section class="hero glass">
+    <div class="hero-header">
+      <div>
+        <p class="eyebrow">Curated for You</p>
+        <h1 class="section-title-primary">Featured Stories</h1>
+        <p class="section-description">Handpicked stories from our editors</p>
+      </div>
+    </div>
+
+    @if (featured().length > 0) {
+      <div class="carousel-wrapper">
+        @if (canScrollLeft()) {
+          <button class="carousel-nav carousel-nav-left" (click)="scrollCarousel('left')" aria-label="Scroll left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="15 18 9 12 15 6"></polyline>
+            </svg>
+          </button>
+        }
+        <div 
+          class="carousel" 
+          tabindex="0"
+          #carouselElement
+        >
+          <div class="carousel-track">
+            @for (item of featured(); track item.id ?? $index) {
+              <article class="card story featured-card" (click)="preview(item)">
+                <div class="cover" [style.background-image]="'url(' + (item.cover || '') + ')'">
+                  @if (!item.cover) {
+                    <div class="cover-placeholder">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                      </svg>
+                    </div>
+                  }
+                  <div class="cover-overlay">
+                    <span class="featured-badge">Featured</span>
+                  </div>
+                </div>
+                <div class="story-content">
+                  <h3 class="story-title">{{ item.title || 'Untitled' }}</h3>
+                  <p class="story-author">{{ item.author || 'Unknown author' }}</p>
+                  @if (item.description) {
+                    <p class="story-description">{{ item.description.length > 100 ? item.description.substring(0, 100) + '...' : item.description }}</p>
+                  }
+                </div>
+              </article>
+            }
+          </div>
+        </div>
+        @if (canScrollRight()) {
+          <button class="carousel-nav carousel-nav-right" (click)="scrollCarousel('right')" aria-label="Scroll right">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+          </button>
+        }
+      </div>
+    } @else {
+      <div class="empty-state">
+        <div class="empty-illustration">
+          <svg viewBox="0 0 300 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="150" cy="150" r="120" fill="url(#gradient1)" opacity="0.15"/>
+            <path d="M80 100 L220 100 L220 200 L80 200 Z" fill="url(#gradient2)" opacity="0.2" stroke="currentColor" stroke-width="2"/>
+            <path d="M100 130 L200 130" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <path d="M100 150 L200 150" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <path d="M100 170 L180 170" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="240" cy="80" r="30" fill="url(#gradient3)" opacity="0.3"/>
+            <path d="M230 80 L250 80 M240 70 L240 90" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <defs>
+              <linearGradient id="gradient1" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" style="stop-color:#5b8def;stop-opacity:1" />
+                <stop offset="100%" style="stop-color:#9b5def;stop-opacity:1" />
+              </linearGradient>
+              <linearGradient id="gradient2" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" style="stop-color:#5b8def;stop-opacity:1" />
+                <stop offset="100%" style="stop-color:#9b5def;stop-opacity:1" />
+              </linearGradient>
+              <linearGradient id="gradient3" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" style="stop-color:#5b8def;stop-opacity:1" />
+                <stop offset="100%" style="stop-color:#9b5def;stop-opacity:1" />
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div class="empty-content">
+          <h2>Discover Amazing Stories</h2>
+          <p class="empty-description">Featured stories will appear here once our editors start curating content. In the meantime, explore trending stories or start writing your own!</p>
+          <div class="empty-actions">
+            <button class="btn primary" routerLink="/dashboard/create">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+              </svg>
+              Start Writing Your Story
+            </button>
+          </div>
+        </div>
+      </div>
+    }
+  </section>
+
+  <!-- Trending Section -->
+  <section class="section glass">
+    <div class="section-header">
+      <div>
+        <h2 class="section-title-primary">Trending Now</h2>
+        <p class="section-description">Stories that are capturing everyone's attention</p>
+      </div>
+      <span class="section-badge">Highest rated</span>
+    </div>
+    @if (trending().length > 0) {
+      <div class="card-list">
+        @for (item of trending(); track item.id ?? $index) {
+          <article class="card story" (click)="preview(item)">
+            <div class="cover" [style.background-image]="'url(' + (item.cover || '') + ')'">
+              @if (!item.cover) {
+                <div class="cover-placeholder">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                    <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                  </svg>
+                </div>
+              }
+              <div class="trending-badge">🔥</div>
+            </div>
+            <div class="story-content">
+              <div class="title-row">
+                <h3 class="story-title">{{ item.title || 'Untitled' }}</h3>
+              </div>
+              <p class="story-author">{{ item.author || 'Unknown author' }}</p>
+              @if (item.rating) {
+                <div class="story-rating">
+                  <svg viewBox="0 0 24 24" fill="currentColor">
+                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                  </svg>
+                  <span>{{ item.rating }}/5</span>
+                </div>
+              }
+            </div>
+          </article>
+        }
+      </div>
+    } @else {
+      <div class="empty-state-small">
+        <div class="empty-icon">📈</div>
+        <h3>No trending stories yet</h3>
+        <p>Check back soon for the most popular stories on Siday!</p>
+        <button class="btn secondary" routerLink="/dashboard/library">
+          Browse Library
+        </button>
+      </div>
+    }
+  </section>
+
+  <!-- Latest Updates Section -->
+  <section class="section glass">
+    <div class="section-header">
+      <div>
+        <h2 class="section-title-primary">Latest Updates</h2>
+        <p class="section-description">Fresh stories published recently</p>
+      </div>
+      <span class="section-badge">Newly published</span>
+    </div>
+    @if (latest().length > 0) {
+      <div class="card-list">
+        @for (item of latest(); track item.id ?? $index) {
+          <article class="card story" (click)="preview(item)">
+            <div class="cover" [style.background-image]="'url(' + (item.cover || '') + ')'">
+              @if (!item.cover) {
+                <div class="cover-placeholder">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                    <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                  </svg>
+                </div>
+              }
+              <div class="new-badge">New</div>
+            </div>
+            <div class="story-content">
+              <h3 class="story-title">{{ item.title || 'Untitled' }}</h3>
+              <p class="story-author">{{ item.author || 'Unknown author' }}</p>
+              @if (item.published_at) {
+                <p class="story-date">{{ formatDate(item.published_at) }}</p>
+              }
+            </div>
+          </article>
+        }
+      </div>
+    } @else {
+      <div class="empty-state-small">
+        <div class="empty-icon">✨</div>
+        <h3>No new stories yet</h3>
+        <p>Be the first to publish! Share your story with the community.</p>
+        <button class="btn primary" routerLink="/dashboard/create">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          Create Your Story
+        </button>
+      </div>
+    }
+  </section>
+
+  <!-- Search Results Section -->
+  <section class="section glass" [class.has-results]="results().length > 0 || search.trim().length > 0">
+    <div class="section-header">
+      <div>
+        <h2 class="section-title-primary">Search Results</h2>
+        <p class="section-description">Find stories that match your interests</p>
+      </div>
+      @if (results().length > 0) {
+        <span class="section-badge">{{ results().length }} {{ results().length === 1 ? 'result' : 'results' }}</span>
+      }
+    </div>
+
+    <!-- Inline Search Input -->
+    <div class="search-section">
+      <div class="search-wrapper">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"></circle>
+          <path d="m21 21-4.35-4.35"></path>
+        </svg>
+        <input 
+          class="input search-input" 
+          [(ngModel)]="searchInput" 
+          placeholder="Search for stories, authors, or genres..."
+          (keyup.enter)="doSearchInSection()"
+        />
+        <button class="btn primary search-btn" (click)="doSearchInSection()" [disabled]="loading()">
+          @if (loading()) {
+            <svg class="spinner" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"></path>
+            </svg>
+          } @else {
+            Search
+          }
+        </button>
+      </div>
+    </div>
+
+    @if (loading()) {
+      <div class="loading-state">
+        <div class="spinner-large"></div>
+        <p>Searching...</p>
+      </div>
+    } @else if (results().length > 0) {
+      <div class="card-list">
+        @for (item of results(); track item.id ?? $index) {
+          <article class="card story" (click)="preview(item)">
+            <div class="cover" [style.background-image]="'url(' + (item.cover || '') + ')'">
+              @if (!item.cover) {
+                <div class="cover-placeholder">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                    <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                  </svg>
+                </div>
+              }
+            </div>
+            <div class="story-content">
+              <h3 class="story-title">{{ item.title || 'Untitled' }}</h3>
+              <p class="story-author">{{ item.author || 'Unknown author' }}</p>
+              @if (item.description) {
+                <p class="story-description">{{ item.description.length > 80 ? item.description.substring(0, 80) + '...' : item.description }}</p>
+              }
+            </div>
+          </article>
+        }
+      </div>
+    } @else if (searchInput.trim().length > 0 || search.trim().length > 0) {
+      <div class="empty-state-small">
+        <div class="empty-icon">🔍</div>
+        <h3>No results found</h3>
+        <p>Try different keywords or browse our trending stories instead.</p>
+        <div class="empty-actions">
+          <button class="btn secondary" (click)="searchInput = ''; search = ''; results.set([])">
+            Clear Search
+          </button>
+          <button class="btn primary" routerLink="/dashboard/library">
+            Browse Library
+          </button>
+        </div>
+      </div>
+    } @else {
+      <div class="empty-state-small">
+        <div class="empty-illustration-small">
+          <svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="100" cy="100" r="80" fill="url(#searchGradient)" opacity="0.15"/>
+            <circle cx="100" cy="100" r="50" stroke="currentColor" stroke-width="2" opacity="0.4"/>
+            <path d="M130 130 L160 160" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity="0.4"/>
+            <defs>
+              <linearGradient id="searchGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" style="stop-color:#5b8def;stop-opacity:1" />
+                <stop offset="100%" style="stop-color:#9b5def;stop-opacity:1" />
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <h3>Start Your Search</h3>
+        <p>Search for stories by title, author, or genre. Discover your next favorite read!</p>
+      </div>
+    }
+  </section>
+</div>
+
+<!-- Story Preview Modal -->
+<div class="overlay" *ngIf="overviewOpen()" (click)="closePreview()">
+  <div class="modal card glass" (click)="$event.stopPropagation()">
+    <div class="modal-head">
+      <div>
+        <p class="eyebrow">Story Overview</p>
+        <h3>{{ selected()?.title }}</h3>
+        <p class="muted">{{ selected()?.description || 'No description yet.' }}</p>
+        <div class="chip-row">
+          <span class="pill">Tags/Genres</span>
+          <span class="pill">Rating: {{ selected()?.rating || '—' }}/5</span>
+        </div>
+      </div>
+      <button class="btn ghost" (click)="closePreview()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+    <div class="modal-actions">
+      <button class="btn secondary" (click)="addToLibrary()">Add to Library</button>
+      <button class="btn ghost" (click)="rate(5)">Rate 5★</button>
+      <button class="btn primary" (click)="open()">Read now</button>
+    </div>
+  </div>
+</div>

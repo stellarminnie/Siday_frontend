@@ -1,0 +1,204 @@
+<div class="dashboard app-shell">
+  <aside class="sidebar glass">
+    <div class="brand">
+      <div class="logo-dot small"></div>
+      <div>
+        <p class="eyebrow">Siday</p>
+        <strong>Dashboard</strong>
+      </div>
+    </div>
+    <nav class="main-nav">
+      <a routerLink="/dashboard/library" routerLinkActive="active">📚 Library</a>
+      <a routerLink="/dashboard/create" routerLinkActive="active">✍️ Create</a>
+      <a routerLink="/dashboard/drafts" routerLinkActive="active">📝 Drafts</a>
+    </nav>
+    <nav class="settings-nav">
+      <a routerLink="/dashboard/settings" routerLinkActive="active">⚙️ Settings</a>
+    </nav>
+  </aside>
+
+  <main class="drafts-wrapper">
+    <header class="drafts-header glass">
+      <div class="header-content">
+        <div>
+          <p class="eyebrow">Your Works in Progress</p>
+          <h1 class="page-title">Drafts</h1>
+          <p class="subtitle">Continue where you left off</p>
+        </div>
+        <button class="btn primary create-draft-btn" (click)="createNewDraft()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          Create Draft
+        </button>
+      </div>
+    </header>
+
+    <!-- Controls -->
+    <div class="controls glass">
+      <div class="search-wrapper">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"></circle>
+          <path d="m21 21-4.35-4.35"></path>
+        </svg>
+        <input 
+          class="search-input" 
+          [(ngModel)]="search" 
+          (input)="onSearchChange()"
+          placeholder="Search your drafts..."
+        />
+      </div>
+      <div class="sort-group">
+        <label class="sort-label">Sort by:</label>
+        <div class="sort-buttons">
+          <button 
+            class="sort-btn" 
+            [class.active]="sortBy() === 'recent'"
+            (click)="onSortChange('recent')"
+          >
+            Recent
+          </button>
+          <button 
+            class="sort-btn" 
+            [class.active]="sortBy() === 'title'"
+            (click)="onSortChange('title')"
+          >
+            Title
+          </button>
+          <button 
+            class="sort-btn" 
+            [class.active]="sortBy() === 'status'"
+            (click)="onSortChange('status')"
+          >
+            Status
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Content -->
+    @if (loading()) {
+      <div class="drafts-grid">
+        @for (i of [1,2,3,4]; track i) {
+          <article class="draft-card skeleton glass">
+            <div class="draft-preview skeleton-shimmer"></div>
+            <div class="draft-content">
+              <div class="draft-title skeleton-shimmer"></div>
+              <div class="draft-meta skeleton-shimmer"></div>
+            </div>
+          </article>
+        }
+      </div>
+    } @else if (filteredDrafts().length > 0) {
+      <div class="drafts-grid">
+        @for (draft of filteredDrafts(); track draft.id ?? $index) {
+          <article class="draft-card glass">
+            <div class="draft-preview" [style.background-image]="'url(' + (draft.cover || '') + ')'">
+              @if (!draft.cover) {
+                <div class="preview-placeholder">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                    <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                  </svg>
+                </div>
+              }
+              <div class="draft-overlay">
+                <div class="quick-actions">
+                  <button class="action-btn primary" (click)="continueWriting(draft)" title="Continue Writing">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                    </svg>
+                  </button>
+                  <button class="action-btn" (click)="editDraft(draft)" title="Edit">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                      <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                    </svg>
+                  </button>
+                  <button class="action-btn danger" (click)="deleteDraft(draft)" title="Delete">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <polyline points="3 6 5 6 21 6"></polyline>
+                      <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+              <div class="status-badge" [class]="getStatusClass(draft.status)">
+                {{ getStatusLabel(draft.status) }}
+              </div>
+            </div>
+            <div class="draft-content">
+              <h3 class="draft-title">{{ draft.title || 'Untitled Story' }}</h3>
+              @if (draft.description) {
+                <p class="draft-description">{{ draft.description.length > 100 ? draft.description.substring(0, 100) + '...' : draft.description }}</p>
+              }
+              <div class="draft-footer">
+                <div class="draft-meta">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <polyline points="12 6 12 12 16 14"></polyline>
+                  </svg>
+                  <span>{{ formatDate(draft.updated_at || draft.created_at) }}</span>
+                </div>
+                @if (draft.chapters && draft.chapters.length > 0) {
+                  <div class="chapter-count">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                      <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                    </svg>
+                    <span>{{ draft.chapters.length }} {{ draft.chapters.length === 1 ? 'chapter' : 'chapters' }}</span>
+                  </div>
+                }
+              </div>
+            </div>
+          </article>
+        }
+      </div>
+    } @else {
+      <!-- Empty State -->
+      <div class="empty-state glass">
+        <div class="empty-illustration">
+          <svg viewBox="0 0 300 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="150" cy="150" r="120" fill="url(#gradient1)" opacity="0.15"/>
+            <path d="M80 100 L220 100 L220 200 L80 200 Z" fill="url(#gradient2)" opacity="0.2" stroke="currentColor" stroke-width="2"/>
+            <path d="M100 130 L200 130" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <path d="M100 150 L200 150" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <path d="M100 170 L180 170" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="240" cy="80" r="30" fill="url(#gradient3)" opacity="0.3"/>
+            <path d="M230 80 L250 80 M240 70 L240 90" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <defs>
+              <linearGradient id="gradient1" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" style="stop-color:#5b8def;stop-opacity:1" />
+                <stop offset="100%" style="stop-color:#9b5def;stop-opacity:1" />
+              </linearGradient>
+              <linearGradient id="gradient2" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" style="stop-color:#5b8def;stop-opacity:1" />
+                <stop offset="100%" style="stop-color:#9b5def;stop-opacity:1" />
+              </linearGradient>
+              <linearGradient id="gradient3" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" style="stop-color:#5b8def;stop-opacity:1" />
+                <stop offset="100%" style="stop-color:#9b5def;stop-opacity:1" />
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div class="empty-content">
+          <h2>Your creative space awaits</h2>
+          <p class="empty-description">
+            Every great story starts with a single draft. Begin your journey by creating your first draft and watch your ideas come to life, one word at a time.
+          </p>
+          <div class="empty-actions">
+            <button class="btn primary" (click)="createNewDraft()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+              </svg>
+              Create Your First Draft
+            </button>
+          </div>
+        </div>
+      </div>
+    }
+  </main>
+</div>

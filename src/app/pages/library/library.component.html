@@ -1,0 +1,256 @@
+<div class="dashboard app-shell">
+  <aside class="sidebar glass">
+    <div class="brand">
+      <div class="logo-dot small"></div>
+      <div>
+        <p class="eyebrow">Siday</p>
+        <strong>Dashboard</strong>
+      </div>
+    </div>
+
+    <!-- User Profile Section -->
+    <div class="user-profile">
+      <div class="avatar-wrapper">
+        <div class="avatar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+            <circle cx="12" cy="7" r="4"></circle>
+          </svg>
+        </div>
+        <div class="status-indicator"></div>
+      </div>
+      <div class="user-info">
+        <p class="user-name">Reader</p>
+        <p class="user-role">Story Explorer</p>
+      </div>
+    </div>
+
+    <nav class="main-nav">
+      <a routerLink="/dashboard/library" routerLinkActive="active" [routerLinkActiveOptions]="{exact: false}" class="nav-item">
+        <span class="nav-icon">📚</span>
+        <span class="nav-label">Library</span>
+      </a>
+      <a routerLink="/dashboard/create" routerLinkActive="active" class="nav-item">
+        <span class="nav-icon">✍️</span>
+        <span class="nav-label">Create</span>
+      </a>
+      <a routerLink="/dashboard/drafts" routerLinkActive="active" class="nav-item">
+        <span class="nav-icon">📝</span>
+        <span class="nav-label">Drafts</span>
+      </a>
+    </nav>
+    <nav class="settings-nav">
+      <a routerLink="/dashboard/settings" routerLinkActive="active" class="nav-item">
+        <span class="nav-icon">⚙️</span>
+        <span class="nav-label">Settings</span>
+      </a>
+    </nav>
+  </aside>
+
+  <main class="library-content">
+    <!-- Statistics Overview -->
+    <div class="stats-grid">
+      <div class="stat-card glass">
+        <div class="stat-icon reading">📖</div>
+        <div class="stat-content">
+          <p class="stat-value">{{ getInProgress() }}</p>
+          <p class="stat-label">In Progress</p>
+        </div>
+      </div>
+      <div class="stat-card glass">
+        <div class="stat-icon completed">✓</div>
+        <div class="stat-content">
+          <p class="stat-value">{{ getCompleted() }}</p>
+          <p class="stat-label">Completed</p>
+        </div>
+      </div>
+      <div class="stat-card glass">
+        <div class="stat-icon recent">✨</div>
+        <div class="stat-content">
+          <p class="stat-value">{{ getThisWeek() }}</p>
+          <p class="stat-label">This Week</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Library Section -->
+    <section class="library glass card">
+      <header class="library-header">
+        <div class="header-content">
+          <div>
+            <p class="eyebrow">Your Collection</p>
+            <h1 class="page-title">Library</h1>
+            <p class="subtitle">{{ items().length }} {{ items().length === 1 ? 'story' : 'stories' }} saved</p>
+          </div>
+        </div>
+        
+        <div class="controls">
+          <div class="search-wrapper">
+            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"></circle>
+              <path d="m21 21-4.35-4.35"></path>
+            </svg>
+            <input 
+              class="search-input" 
+              [(ngModel)]="search" 
+              placeholder="Search your library..." 
+              (keyup.enter)="doSearch()"
+              (input)="doSearch()"
+            />
+          </div>
+          
+          <div class="filter-group">
+            <button 
+              class="filter-btn" 
+              [class.active]="currentFilter() === 'all'"
+              (click)="filterBy('all')"
+            >
+              All
+            </button>
+            <button 
+              class="filter-btn" 
+              [class.active]="currentFilter() === 'reading'"
+              (click)="filterBy('reading')"
+            >
+              Reading
+            </button>
+            <button 
+              class="filter-btn" 
+              [class.active]="currentFilter() === 'completed'"
+              (click)="filterBy('completed')"
+            >
+              Completed
+            </button>
+            <button 
+              class="filter-btn" 
+              [class.active]="currentFilter() === 'favorites'"
+              (click)="filterBy('favorites')"
+            >
+              ⭐ Favorites
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Skeleton Loaders -->
+      @if (loading()) {
+        <div class="card-list">
+          @for (i of [1,2,3,4,5,6]; track i) {
+            <article class="story-card skeleton">
+              <div class="cover skeleton-shimmer"></div>
+              <div class="card-content">
+                <div class="title skeleton-shimmer"></div>
+                <div class="meta skeleton-shimmer"></div>
+              </div>
+            </article>
+          }
+        </div>
+      } @else {
+        <!-- Content Cards -->
+        @if (items().length > 0) {
+          <div class="card-list">
+            @for (item of items(); track item.id ?? $index) {
+              <article class="story-card" (click)="open(item)">
+                <div class="cover-wrapper">
+                  <div class="cover" [style.background-image]="'url(' + (item.cover || '') + ')'">
+                    @if (!item.cover) {
+                      <div class="cover-placeholder">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                        </svg>
+                      </div>
+                    }
+                    <div class="cover-overlay">
+                      <button class="quick-action" (click)="open(item); $event.stopPropagation()">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                        </svg>
+                      </button>
+                    </div>
+                  </div>
+                  @if (item.isFavorite) {
+                    <div class="favorite-badge">⭐</div>
+                  }
+                  @if (item.status === 'reading') {
+                    <div class="status-badge reading">Reading</div>
+                  }
+                  @if (item.status === 'completed') {
+                    <div class="status-badge completed">✓</div>
+                  }
+                </div>
+                <div class="card-content">
+                  <h3 class="title">{{ item.title || 'Untitled Story' }}</h3>
+                  <p class="author">{{ item.author || 'Unknown Author' }}</p>
+                  @if (item.description) {
+                    <p class="description">{{ item.description.length > 80 ? item.description.substring(0, 80) + '...' : item.description }}</p>
+                  }
+                  <div class="card-footer">
+                    <span class="meta-item">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <polyline points="12 6 12 12 16 14"></polyline>
+                      </svg>
+                      {{ item.readTime || '5 min' }} read
+                    </span>
+                    @if (item.rating) {
+                      <span class="rating">
+                        <svg viewBox="0 0 24 24" fill="currentColor">
+                          <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                        </svg>
+                        {{ item.rating }}
+                      </span>
+                    }
+                  </div>
+                </div>
+              </article>
+            }
+          </div>
+        } @else {
+          <!-- Empty State -->
+          <div class="empty-state">
+            <div class="empty-illustration">
+              <svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="100" cy="100" r="80" fill="url(#gradient1)" opacity="0.2"/>
+                <path d="M60 80 L140 80 L140 140 L60 140 Z" fill="url(#gradient2)" opacity="0.3" stroke="currentColor" stroke-width="2"/>
+                <path d="M70 90 L130 90" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                <path d="M70 110 L130 110" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                <path d="M70 130 L100 130" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                <defs>
+                  <linearGradient id="gradient1" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" style="stop-color:#5b8def;stop-opacity:1" />
+                    <stop offset="100%" style="stop-color:#9b5def;stop-opacity:1" />
+                  </linearGradient>
+                  <linearGradient id="gradient2" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" style="stop-color:#5b8def;stop-opacity:1" />
+                    <stop offset="100%" style="stop-color:#9b5def;stop-opacity:1" />
+                  </linearGradient>
+                </defs>
+              </svg>
+            </div>
+            <div class="empty-content">
+              <h2>Your library is empty</h2>
+              <p class="empty-description">Start building your collection by exploring stories and saving your favorites.</p>
+              <div class="empty-actions">
+                <button class="btn primary" routerLink="/home">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <path d="m21 21-4.35-4.35"></path>
+                  </svg>
+                  Explore Stories
+                </button>
+                <button class="btn secondary" routerLink="/dashboard/create">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                  </svg>
+                  Create Your Own
+                </button>
+              </div>
+            </div>
+          </div>
+        }
+      }
+    </section>
+  </main>
+</div>

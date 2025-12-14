@@ -1,0 +1,258 @@
+:host {
+  display: block;
+  color: var(--text);
+}
+
+.app-shell {
+  width: 100%;
+  max-width: 1400px; /* increase from default */
+  margin: 0 auto;
+  padding: 20px 24px;
+}
+
+.landing {
+  display: grid;
+  gap: 14px;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px;
+  border-radius: var(--radius-lg);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.logo-dot {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: linear-gradient(140deg, var(--accent), var(--accent-2));
+  box-shadow: 0 10px 30px rgba(91, 141, 239, 0.45);
+}
+
+.top-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.hero {
+  display: grid;
+  gap: 18px;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  padding: 28px;
+  border-radius: var(--radius-lg);
+  background: radial-gradient(circle at 30% 40%, rgba(91, 141, 239, 0.18), transparent 50%),
+    radial-gradient(circle at 80% 10%, rgba(155, 93, 239, 0.14), transparent 40%),
+    linear-gradient(145deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02));
+  border: 1px solid var(--stroke);
+  box-shadow: var(--shadow);
+}
+
+.hero-copy h1 {
+  margin: 6px 0 10px;
+  font-size: clamp(2.2rem, 3vw, 2.8rem);
+  letter-spacing: -0.02em;
+}
+
+.hero-copy .subhead {
+  margin: 0 0 14px;
+  color: var(--muted);
+}
+
+.cta {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 10px 0 12px;
+}
+
+.pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.hero-preview {
+  display: grid;
+  gap: 12px;
+  justify-items: end;
+  text-align: right;
+}
+
+.stacked-cards {
+  position: relative;
+  width: 260px;
+  height: 180px;
+}
+
+.floating-card {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.02));
+  border: 1px solid var(--stroke);
+  transform: rotate(-4deg);
+}
+
+.floating-card.alt {
+  inset: 10px 0 -10px 10px;
+  transform: rotate(6deg);
+}
+
+.section {
+  padding: 18px 20px;
+  border-radius: var(--radius-lg);
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+.story-card {
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.2s ease;
+}
+
+.story-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.32);
+}
+
+.cover {
+  width: 100%;
+  padding-top: 60%;
+  border-radius: 12px;
+  background-color: var(--panel-subtle);
+  background-size: cover;
+  background-position: center;
+}
+
+.body {
+  display: grid;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.body h3 {
+  margin: 0;
+}
+
+.meta {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.description {
+  margin: 0;
+  color: #dce4f5;
+}
+
+.empty {
+  margin: 0;
+}
+
+.auth-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(4, 6, 12, 0.65);
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  backdrop-filter: blur(10px);
+  z-index: 10;
+}
+
+.auth-modal {
+  width: min(520px, 100%);
+  gap: 14px;
+}
+
+.modal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.modal-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+}
+
+/* Primary CTA stronger hover */
+.btn.primary:hover {
+  box-shadow: 0 0 0 3px rgba(91, 141, 239, 0.35);
+  transform: translateY(-1px);
+}
+
+/* Secondary CTA softer */
+.btn.secondary {
+  opacity: 0.85;
+}
+
+.btn.secondary:hover {
+  opacity: 1;
+  transform: translateY(-1px);
+}
+
+.pill {
+  border: 1px solid var(--stroke);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text);
+  padding: 6px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.1s ease;
+}
+
+.pill:hover {
+  background: rgba(255, 255, 255, 0.12);
+  transform: translateY(-1px);
+}
+
+.footer {
+  padding: 20px;
+  border-radius: var(--radius-lg);
+}
+
+.footer-inner {
+  display: grid;
+  gap: 14px;
+  text-align: center;
+}
+
+.footer-brand strong {
+  font-size: 1.1rem;
+}
+
+.footer-links {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.footer-links a {
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 0.95rem;
+}
+
+.footer-links a:hover {
+  color: var(--text);
+}
+
+.footer-copy {
+  font-size: 0.85rem;
+}

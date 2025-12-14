@@ -1,0 +1,240 @@
+/* --- Color Variables (Royal Gradient Theme) --- */
+:root {
+  --bg-main: #0a0a2a;
+  --bg-gradient-start: #4169e1;
+  --bg-gradient-end: #8a2be2;
+  --bg-panel: rgba(255, 255, 255, 0.08);
+  --text-main: #FFFFFF;
+  --text-muted: #B0B0FF;
+  --accent-main: #a333ff;
+  --accent-2: #4a00ff;
+  --stroke: rgba(255, 255, 255, 0.18);
+  --shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+  --radius-lg: 24px;
+  --radius: 12px;
+}
+
+body {
+    background: linear-gradient(135deg, var(--bg-gradient-start) 0%, var(--bg-gradient-end) 100%);
+    color: var(--text-main);
+    font-family: sans-serif;
+    margin: 0;
+    min-height: 100vh;
+}
+
+/* NEW: Style for the back button container and button */
+.back-container {
+    position: fixed;
+    top: 20px;
+    left: 20px;
+    z-index: 5;
+}
+
+.btn.back-btn {
+    background: rgba(255, 255, 255, 0.15);
+    border: 1px solid var(--stroke);
+    color: var(--text-main);
+    padding: 8px 15px;
+    border-radius: 999px;
+    cursor: pointer;
+    backdrop-filter: blur(10px);
+}
+
+.auth-page {
+  display: grid;
+  grid-template-columns: 1fr;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 18px;
+  place-items: center;
+}
+
+.auth-intro {
+    display: none;
+}
+
+.panel {
+  gap: 20px;
+  background-color: var(--bg-panel);
+  padding: 30px;
+  border-radius: var(--radius-lg);
+  display: grid;
+  max-width: 480px;
+  width: 100%;
+  backdrop-filter: blur(15px);
+  border: 1px solid var(--stroke);
+  box-shadow: var(--shadow);
+}
+
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-align: center;
+}
+
+.head h1 {
+    color: var(--text-main);
+    font-size: 1.8rem;
+    margin: 0;
+}
+
+.head .muted {
+    color: var(--text-muted);
+    margin: 0;
+}
+
+.form {
+  display: grid;
+  gap: 20px;
+}
+
+.form label {
+  font-weight: 400;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-muted);
+}
+
+.input {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--stroke);
+  color: var(--text-main);
+  padding: 12px 16px;
+  width: 100%;
+  box-sizing: border-box;
+  border-radius: var(--radius);
+  transition: border-color 0.3s ease;
+}
+
+.input:focus {
+    outline: none;
+    border-color: var(--accent-main);
+}
+
+.link {
+  cursor: pointer;
+  text-decoration: none;
+  color: var(--text-muted);
+  transition: color 0.3s ease;
+}
+
+.link:hover {
+    text-decoration: underline;
+    font-weight: bold;
+    color: var(--accent-main);
+}
+
+.sign-up-link {
+    text-decoration: underline;
+    font-weight: bold;
+    color: var(--accent-main);
+}
+
+.terms-link {
+    text-decoration: underline;
+    color: var(--text-muted);
+}
+.terms-link:hover {
+    color: var(--text-main);
+}
+
+/* Primary Button Styling (Gradient fill, default outline, glow on hover) */
+.btn.primary {
+  /* 3. Semi-gradient blue palette for the fill by default */
+  background: linear-gradient(90deg, #4169e1 0%, #8a2be2 100%);
+  color: var(--text-main);
+  padding: 14px 24px;
+  border-radius: 999px;
+  border: none; /* We simulate the outline using box-shadow */
+  cursor: pointer;
+  width: 100%;
+  margin-top: 10px;
+  transition: transform 0.3s ease, box-shadow 0.4s ease;
+
+  /* 2. Default outline using box-shadow for a glowy look */
+  /* We use multiple shadows: one for the outline, one for the glow */
+  box-shadow: 
+    0 0 0 2px rgba(255, 255, 255, 0.5), /* The white/light outline */
+    0 0 15px rgba(138, 43, 226, 0.5);   /* Initial subtle purple glow */
+}
+
+/* 1. Glowy hover effects */
+.btn.primary:hover {
+  transform: translateY(-3px); /* Slightly more lift than before */
+  /* Enhanced glow on hover: more spread and intensity */
+  box-shadow: 
+    0 0 0 3px rgba(255, 255, 255, 0.8), /* Brighter, thicker outline on hover */
+    0 0 30px rgba(138, 43, 226, 0.9),   /* Intense purple glow */
+    0 10px 40px rgba(0, 0, 0, 0.4);     /* Standard lift shadow */
+}
+
+
+.btn.ghost {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+}
+
+.auth-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.75);
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  backdrop-filter: blur(10px);
+  z-index: 10;
+}
+
+.auth-modal {
+  width: min(600px, 100%);
+}
+
+.modal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+/* Notification Styles: Aesthetic Feel */
+.notification-container {
+    padding: 10px 13px;
+    border-radius: var(--radius);
+    margin-bottom: 20px;
+    text-align: center;
+    font-weight: bold;
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(5px);
+    border: 1px solid var(--stroke);
+}
+
+.message.error {
+    color: #ff0000;
+}
+
+.message.info {
+    color: var(--text-muted);
+}
+
+.message.success {
+    color: #00ffaa;
+}
+
+button:disabled, .btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    /* When disabled, ensure the glow and transform effects are removed */
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.3) !important;
+    transform: none !important;
+}
+
+@media (max-width: 960px) {
+  .auth-page {
+    grid-template-columns: 1fr;
+  }
+}

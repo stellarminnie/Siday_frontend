@@ -1,0 +1,62 @@
+<div class="admin app-shell">
+  <header class="topbar glass card">
+    <div>
+      <p class="eyebrow">Admin Controls</p>
+      <h2>Content moderation</h2>
+      <p class="muted">Approve submissions, manage featured stories, and resolve reports.</p>
+    </div>
+    <div class="grid">
+      <input class="input" [(ngModel)]="email" placeholder="Email" />
+      <input class="input" [(ngModel)]="password" type="password" placeholder="Password" />
+      <button class="btn primary" (click)="login()">Login</button>
+      <p class="muted">{{ message() }}</p>
+    </div>
+  </header>
+
+  <div class="grid two-cols">
+    <div class="card glass">
+      <h3>Pending Stories</h3>
+      <div class="list">
+        @for (s of pending(); track s.id ?? $index) {
+          <div class="item">
+            <div>
+              <div class="title">{{ s.title || 'Untitled' }}</div>
+              <p class="meta">{{ s.author }}</p>
+            </div>
+            <div class="actions">
+              <button class="btn primary" (click)="approve(s.id)">Approve</button>
+              <button class="btn secondary" (click)="reject(s.id)">Reject</button>
+            </div>
+          </div>
+        } @empty { <p class="muted">No pending items.</p> }
+      </div>
+    </div>
+
+    <div class="card glass">
+      <h3>Featured</h3>
+      <div class="list">
+        @for (s of featured(); track s.id ?? $index) {
+          <div class="item">
+            <div class="title">{{ s.title || 'Untitled' }}</div>
+            <button class="btn secondary" (click)="unfeature(s.id)">Remove</button>
+          </div>
+        } @empty { <p class="muted">No featured items.</p> }
+      </div>
+    </div>
+  </div>
+
+  <div class="card glass">
+    <h3>User Reports</h3>
+    <div class="list">
+      @for (r of reports(); track r.id ?? $index) {
+        <div class="item">
+          <div>
+            <div class="title">{{ r.reason || 'Report' }}</div>
+            <p class="meta">Comment: {{ r.comment_id }}</p>
+          </div>
+          <button class="btn primary" (click)="resolve(r.id)">Resolve</button>
+        </div>
+      } @empty { <p class="muted">No reports.</p> }
+    </div>
+  </div>
+</div>

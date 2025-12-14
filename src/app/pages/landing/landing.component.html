@@ -1,0 +1,181 @@
+<div class="landing app-shell">
+  <!-- Top Bar -->
+  <header class="topbar glass">
+    <div class="brand">
+      <div class="logo-dot"></div>
+      <div>
+        <strong>SIDAY</strong>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="btn ghost" routerLink="/login">Login</button>
+      <button class="btn primary" routerLink="/signup">Sign Up</button>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero glass">
+    <div class="hero-copy">
+      <p class="eyebrow">Guest view</p>
+      <h1>Discover your next chapter.</h1>
+      <p class="subhead">
+        Browse curated stories and poems. Open any preview to continue with a quick login or signup.
+      </p>
+
+      <div class="cta">
+        <button class="btn primary" routerLink="/login">Start reading</button>
+        <button class="btn secondary" routerLink="/signup">Create account</button>
+      </div>
+
+      <!-- Scroll Pills -->
+      <div class="pill-row">
+        <button class="pill" (click)="scrollTo('featured')">✦ Featured drops</button>
+        <button class="pill" (click)="scrollTo('trending')">🔥 Trending now</button>
+        <button class="pill" (click)="scrollTo('latest')">🕒 Updated today</button>
+      </div>
+    </div>
+
+    <div class="hero-preview">
+      <div class="stacked-cards">
+        <div class="floating-card"></div>
+        <div class="floating-card alt"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Featured Section -->
+  <section
+    id="featured"
+    class="section glass"
+    aria-label="Featured stories"
+  >
+    <div class="section-head">
+      <h2 class="section-title">Featured</h2>
+      <p class="muted">Handpicked reads from the community</p>
+    </div>
+
+    <div class="cards">
+      @for (item of featured(); track item.id ?? $index) {
+        <article class="card story-card" (click)="openPreview(item)">
+          <div
+            class="cover"
+            [style.background-image]="item.cover ? 'url(' + item.cover + ')' : ''"
+          ></div>
+
+          <div class="body">
+            <h3>{{ item.title || 'Untitled' }}</h3>
+            <p class="meta">{{ item.author || 'Unknown author' }}</p>
+            <p class="description">{{ item.description || ' ' }}</p>
+          </div>
+        </article>
+      } @empty {
+        <p class="empty muted">No featured stories yet.</p>
+      }
+    </div>
+  </section>
+
+  <!-- Trending Section -->
+  <section
+    id="trending"
+    class="section glass"
+    aria-label="Trending stories"
+  >
+    <div class="section-head">
+      <h2 class="section-title">Trending</h2>
+      <p class="muted">Most loved and reviewed right now</p>
+    </div>
+
+    <div class="cards">
+      @for (item of trending(); track item.id ?? $index) {
+        <article class="card story-card" (click)="openPreview(item)">
+          <div
+            class="cover"
+            [style.background-image]="item.cover ? 'url(' + item.cover + ')' : ''"
+          ></div>
+
+          <div class="body">
+            <h3>{{ item.title || 'Untitled' }}</h3>
+            <p class="meta">{{ item.author || 'Unknown author' }}</p>
+            <p class="description">{{ item.description || ' ' }}</p>
+          </div>
+        </article>
+      } @empty {
+        <p class="empty muted">No trending stories yet.</p>
+      }
+    </div>
+  </section>
+
+  <!-- Latest Section -->
+  <section
+    id="latest"
+    class="section glass"
+    aria-label="Latest stories"
+  >
+    <div class="section-head">
+      <h2 class="section-title">Latest</h2>
+      <p class="muted">Freshly published or updated</p>
+    </div>
+
+    <div class="cards">
+      @for (item of latest(); track item.id ?? $index) {
+        <article class="card story-card" (click)="openPreview(item)">
+          <div
+            class="cover"
+            [style.background-image]="item.cover ? 'url(' + item.cover + ')' : ''"
+          ></div>
+
+          <div class="body">
+            <h3>{{ item.title || 'Untitled' }}</h3>
+            <p class="meta">{{ item.author || 'Unknown author' }}</p>
+            <p class="description">{{ item.description || ' ' }}</p>
+          </div>
+        </article>
+      } @empty {
+        <p class="empty muted">No latest stories yet.</p>
+      }
+    </div>
+  </section>
+</div>
+
+<!-- Auth Modal -->
+<div class="auth-overlay" *ngIf="showAuthPrompt()">
+  <div class="auth-modal glass card">
+    <div class="modal-head">
+      <div>
+        <p class="eyebrow">Sign in to continue</p>
+        <h3>{{ selected()?.title || 'Story preview' }}</h3>
+        <p class="muted">
+          {{ selected()?.description || 'Unlock this story by logging in.' }}
+        </p>
+      </div>
+
+      <button class="btn ghost" (click)="closePreview()">Close</button>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn primary" (click)="goAuth('login')">Login</button>
+      <button class="btn secondary" (click)="goAuth('signup')">Sign Up</button>
+    </div>
+  </div>
+</div>
+
+<!-- Footer -->
+<footer class="footer glass">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <strong>Siday</strong>
+      <p class="muted">Stories & Poems by the community</p>
+    </div>
+
+    <div class="footer-links">
+      <a routerLink="/login">Login</a>
+      <a routerLink="/signup">Sign Up</a>
+      <a href="#">About</a>
+      <a href="#">Contact</a>
+    </div>
+
+    <p class="footer-copy muted">
+      © {{ currentYear }} Siday. All rights reserved.
+    </p>
+  </div>
+</footer>

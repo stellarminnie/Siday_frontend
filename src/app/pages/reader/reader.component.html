@@ -1,0 +1,60 @@
+<div class="reader app-shell" *ngIf="story(); else loading">
+  <header class="topbar glass">
+    <button class="btn ghost" (click)="goBack()">← Back</button>
+    <div class="actions">
+      <button class="btn secondary" (click)="addToLibrary()">Add to Library</button>
+      <div class="menu">
+        <button class="btn ghost" (click)="rate()">⋯</button>
+        <div class="menu-list" *ngIf="actionsOpen()">
+          <button (click)="selectRating(5)">Rate ★★★★★</button>
+          <button (click)="selectRating(4)">Rate ★★★★☆</button>
+          <button (click)="selectRating(3)">Rate ★★★☆☆</button>
+          <button (click)="selectRating(2)">Rate ★★☆☆☆</button>
+          <button (click)="selectRating(1)">Rate ★☆☆☆☆</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <article class="card glass story">
+    <p class="eyebrow">Reading</p>
+    <h1>{{ story()?.title }}</h1>
+    <p class="meta">by {{ story()?.author }}</p>
+    <p class="desc">{{ story()?.description }}</p>
+  </article>
+
+  <section class="card glass comments">
+    <div class="section-head">
+      <h3>Comments</h3>
+      <span class="pill">{{ comments().length }} entries</span>
+    </div>
+    <form class="comment-form" (ngSubmit)="addComment()">
+      <textarea class="input" [(ngModel)]="commentBody" name="body" rows="3" placeholder="Write a comment..."></textarea>
+      <div class="comment-actions">
+        <span class="muted" *ngIf="replyToId">Replying to #{{ replyToId }}</span>
+        <button class="btn primary" type="submit">Post</button>
+      </div>
+    </form>
+    <div class="comment-list">
+      @for (c of comments(); track c.id ?? $index) {
+        <div class="comment">
+          <div class="meta-row">
+            <div>
+              <strong>{{ c.author || 'Anon' }}</strong>
+              <span class="muted">{{ c.created_at || '—' }}</span>
+            </div>
+            <div class="comment-actions">
+              <button class="link" type="button" (click)="like(c.id)">Like</button>
+              <button class="link" type="button" (click)="reply(c)">Reply</button>
+              <button class="link" type="button" (click)="report(c.id)">Report</button>
+            </div>
+          </div>
+          <p>{{ c.body }}</p>
+        </div>
+      } @empty {
+        <p class="muted">No comments yet.</p>
+      }
+    </div>
+  </section>
+</div>
+<ng-template #loading><p class="muted">Loading...</p></ng-template>

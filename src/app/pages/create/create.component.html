@@ -1,0 +1,284 @@
+<div class="dashboard app-shell">
+  <aside class="sidebar glass">
+    <div class="brand">
+      <div class="logo-dot small"></div>
+      <div>
+        <p class="eyebrow">Siday</p>
+        <strong>Dashboard</strong>
+      </div>
+    </div>
+    <nav class="main-nav">
+      <a routerLink="/dashboard/library" routerLinkActive="active">📚 Library</a>
+      <a routerLink="/dashboard/create" routerLinkActive="active">✍️ Create</a>
+      <a routerLink="/dashboard/drafts" routerLinkActive="active">📝 Drafts</a>
+    </nav>
+    <nav class="settings-nav">
+      <a routerLink="/dashboard/settings" routerLinkActive="active">⚙️ Settings</a>
+    </nav>
+  </aside>
+
+  <main class="create-wrapper">
+    <!-- Header with Auto-save Status -->
+    <header class="create-header glass">
+      <div class="header-content">
+        <div>
+          <p class="eyebrow">Authoring</p>
+          <h1 class="page-title">Create Your Story</h1>
+          <p class="subtitle">Bring your imagination to life</p>
+        </div>
+        <div class="header-actions">
+          <div class="auto-save-status" [class]="'status-' + autoSaveStatus()">
+            @if (autoSaveStatus() === 'saving') {
+              <svg class="spinner" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"></path>
+              </svg>
+              <span>Saving...</span>
+            } @else if (autoSaveStatus() === 'saved') {
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+              <span>Saved</span>
+            } @else if (autoSaveStatus() === 'error') {
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="8" x2="12" y2="12"></line>
+                <line x1="12" y1="16" x2="12.01" y2="16"></line>
+              </svg>
+              <span>Save failed</span>
+            }
+          </div>
+          <div class="action-buttons">
+            <button 
+              class="btn secondary save-draft-btn" 
+              (click)="saveDraft()"
+              [disabled]="!canSaveDraft || saving()"
+            >
+              @if (saving()) {
+                <svg class="spinner" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"></path>
+                </svg>
+                Saving...
+              } @else {
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                  <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                  <polyline points="7 3 7 8 15 8"></polyline>
+                </svg>
+                Save Draft
+              }
+            </button>
+            <button 
+              class="btn primary publish-btn" 
+              (click)="publish()"
+              [disabled]="!canPublish || saving()"
+            >
+              @if (saving()) {
+                <svg class="spinner" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"></path>
+                </svg>
+                Publishing...
+              } @else {
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <line x1="12" y1="5" x2="12" y2="19"></line>
+                  <polyline points="19 12 12 19 5 12"></polyline>
+                </svg>
+                Publish Story
+              }
+            </button>
+          </div>
+        </div>
+      </div>
+      @if (message()) {
+        <div class="message" [class.error]="message().includes('Failed') || message().includes('Please')">
+          {{ message() }}
+        </div>
+      }
+    </header>
+
+    <!-- Main Content -->
+    <div class="create-content">
+      <!-- Story Metadata Section -->
+      <section class="section glass card">
+        <div class="section-header">
+          <h2 class="section-title">Story Details</h2>
+          <p class="section-description">Set the foundation for your story</p>
+        </div>
+
+        <div class="form-grid">
+          <!-- Title Field -->
+          <div class="field">
+            <label class="field-label">
+              Title
+              <span class="char-count" [class.warning]="titleCount > TITLE_MAX * 0.9">
+                {{ titleCount }} / {{ TITLE_MAX }}
+              </span>
+            </label>
+            <input 
+              class="input" 
+              [(ngModel)]="title" 
+              [maxlength]="TITLE_MAX"
+              placeholder="Enter a captivating title for your story..."
+            />
+            <p class="field-hint">Choose a title that captures your story's essence</p>
+          </div>
+
+          <!-- Cover Upload -->
+          <div class="field">
+            <label class="field-label">Cover Image</label>
+            <div class="cover-upload">
+              @if (coverPreview()) {
+                <div class="cover-preview">
+                  <img [src]="coverPreview()!" alt="Cover preview" />
+                  <button class="remove-cover" (click)="removeCover()" type="button">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <line x1="18" y1="6" x2="6" y2="18"></line>
+                      <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                  </button>
+                </div>
+              } @else {
+                <label class="cover-upload-area">
+                  <input 
+                    type="file" 
+                    accept="image/*" 
+                    (change)="onFile($event)"
+                    class="cover-input"
+                  />
+                  <div class="upload-placeholder">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                      <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                      <polyline points="21 15 16 10 5 21"></polyline>
+                    </svg>
+                    <p>Click to upload cover image</p>
+                    <span>JPG, PNG up to 5MB</span>
+                  </div>
+                </label>
+              }
+            </div>
+            <p class="field-hint">A compelling cover helps readers discover your story</p>
+          </div>
+        </div>
+
+        <!-- Description Field -->
+        <div class="field">
+          <label class="field-label">
+            Description
+            <span class="char-count" [class.warning]="descriptionCount > DESCRIPTION_MAX * 0.9">
+              {{ descriptionCount }} / {{ DESCRIPTION_MAX }}
+            </span>
+          </label>
+          <textarea 
+            class="input textarea" 
+            [(ngModel)]="description"
+            [maxlength]="DESCRIPTION_MAX"
+            placeholder="Write a brief description that entices readers. What makes your story unique? What journey will readers embark on?"
+            rows="4"
+          ></textarea>
+          <p class="field-hint">Describe your story in a way that sparks curiosity</p>
+        </div>
+      </section>
+
+      <!-- Divider -->
+      <div class="section-divider"></div>
+
+      <!-- Chapters Management Section -->
+      <section class="section glass card">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Chapters</h2>
+            <p class="section-description">Manage your story chapters</p>
+          </div>
+          <button class="btn secondary add-chapter-btn" (click)="addChapter()" [disabled]="!title.trim()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            Add Chapter
+          </button>
+        </div>
+
+        @if (chapters().length === 0) {
+          <div class="empty-chapters">
+            <div class="empty-illustration">
+              <svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M50 40 L150 40 L150 160 L50 160 Z" fill="url(#gradient1)" opacity="0.2" stroke="currentColor" stroke-width="2"/>
+                <path d="M60 60 L140 60" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                <path d="M60 80 L140 80" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                <path d="M60 100 L120 100" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                <defs>
+                  <linearGradient id="gradient1" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" style="stop-color:#5b8def;stop-opacity:1" />
+                    <stop offset="100%" style="stop-color:#9b5def;stop-opacity:1" />
+                  </linearGradient>
+                </defs>
+              </svg>
+            </div>
+            <h3>No chapters yet</h3>
+            <p class="empty-text">Start building your story by adding your first chapter. Each chapter opens in a focused writing interface.</p>
+            <button class="btn primary" (click)="addChapter()" [disabled]="!title.trim()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+              </svg>
+              Add First Chapter
+            </button>
+          </div>
+        } @else {
+          <div class="chapters-list">
+            @for (chapter of chapters(); track chapter.id ?? $index; let i = $index) {
+              <article class="chapter-card glass">
+                <div class="chapter-card-header">
+                  <div class="chapter-info" (click)="onChapterClick(i)" style="cursor: pointer;">
+                    <div class="chapter-number">Chapter {{ i + 1 }}</div>
+                    <h3 class="chapter-card-title">{{ chapter.title || 'Untitled Chapter' }}</h3>
+                  </div>
+                  <div class="chapter-actions">
+                    <button class="icon-btn edit-btn" (click)="editChapter(i); $event.stopPropagation()" title="Edit Chapter">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                        <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                      </svg>
+                    </button>
+                    <button class="icon-btn delete-btn" (click)="deleteChapter(i); $event.stopPropagation()" title="Delete Chapter">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="3 6 5 6 21 6"></polyline>
+                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+                <div class="chapter-card-content">
+                  <div class="chapter-stats">
+                    <div class="stat-item">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                        <line x1="16" y1="13" x2="8" y2="13"></line>
+                        <line x1="16" y1="17" x2="8" y2="17"></line>
+                        <polyline points="10 9 9 9 8 9"></polyline>
+                      </svg>
+                      <span>{{ getChapterWordCount(i) }} words</span>
+                    </div>
+                    <div class="stat-item">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <polyline points="12 6 12 12 16 14"></polyline>
+                      </svg>
+                      <span>{{ formatDate(chapter.updated_at) }}</span>
+                    </div>
+                  </div>
+                  @if (chapter.content) {
+                    <p class="chapter-preview">{{ chapter.content.length > 150 ? chapter.content.substring(0, 150) + '...' : chapter.content }}</p>
+                  } @else {
+                    <p class="chapter-preview empty">No content yet. Click edit to start writing.</p>
+                  }
+                </div>
+              </article>
+            }
+          </div>
+        }
+      </section>
+    </div>
+  </main>
+</div>

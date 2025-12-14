@@ -1,0 +1,99 @@
+<div class="chapter-editor">
+  <!-- Header Bar -->
+  <header class="editor-header glass">
+    <div class="header-left">
+      <button class="back-btn" (click)="goBack()" title="Back to Story">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="15 18 9 12 15 6"></polyline>
+        </svg>
+      </button>
+      <div class="header-info">
+        <h1 class="editor-title">Chapter Editor</h1>
+        <div class="auto-save-status" [class]="'status-' + autoSaveStatus()">
+          @if (autoSaveStatus() === 'saving') {
+            <svg class="spinner" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"></path>
+            </svg>
+            <span>Saving...</span>
+          } @else if (autoSaveStatus() === 'saved') {
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+            <span>Saved</span>
+          } @else if (autoSaveStatus() === 'error') {
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="12" y1="8" x2="12" y2="12"></line>
+              <line x1="12" y1="16" x2="12.01" y2="16"></line>
+            </svg>
+            <span>Save failed</span>
+          }
+        </div>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="editor-stats">
+        <span class="stat">{{ wordCount }} words</span>
+        <span class="stat">{{ contentCount }} characters</span>
+      </div>
+      <button class="btn secondary save-draft-btn" (click)="saveDraft()" [disabled]="saving()">
+        @if (saving()) {
+          <svg class="spinner" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"></path>
+          </svg>
+          Saving...
+        } @else {
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+            <polyline points="17 21 17 13 7 13 7 21"></polyline>
+            <polyline points="7 3 7 8 15 8"></polyline>
+          </svg>
+          Save Draft
+        }
+      </button>
+    </div>
+  </header>
+
+  @if (message()) {
+    <div class="message glass" [class.error]="message().includes('Failed') || message().includes('not found')">
+      {{ message() }}
+    </div>
+  }
+
+  <!-- Editor Content -->
+  <main class="editor-content">
+    <div class="editor-container glass">
+      <!-- Chapter Title -->
+      <div class="title-section">
+        <div class="field">
+          <label class="field-label">
+            Chapter Title
+            <span class="char-count" [class.warning]="titleCount > TITLE_MAX * 0.9">
+              {{ titleCount }} / {{ TITLE_MAX }}
+            </span>
+          </label>
+          <input 
+            class="input chapter-title-input" 
+            [(ngModel)]="title"
+            [maxlength]="TITLE_MAX"
+            placeholder="Enter chapter title..."
+          />
+        </div>
+      </div>
+
+      <!-- Writing Area -->
+      <div class="writing-section">
+        <textarea 
+          class="writing-editor" 
+          [(ngModel)]="content"
+          [maxlength]="CONTENT_MAX"
+          placeholder="Start writing your chapter here. Let your creativity flow..."
+        ></textarea>
+        <div class="editor-footer">
+          <span class="char-count-large">{{ contentCount.toLocaleString() }} / {{ CONTENT_MAX.toLocaleString() }} characters</span>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
