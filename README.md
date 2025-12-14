@@ -216,3 +216,4 @@ Ensure your Laravel `config/cors.php` includes:
 ---
 
 **Happy coding! 🎉**
+# Siday_frontend
